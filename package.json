@@ -10,8 +10,8 @@
   "scripts": {
     "test": "npm run test:rail && npm run test:buyer",
     "test:rail": "node rail/_ops_incentiv_userop_test.cjs",
-    "test:buyer": "cd buyer && node --test test/buy.test.mjs test/caps.test.mjs test/roundtrip-args.test.mjs test/fees.test.mjs test/ticket.test.mjs test/pending-safety.test.mjs",
-    "test:vault": "cd buyer && node --test test/vault-signer.test.mjs"
+    "test:buyer": "cd buyer && node --test test/buy.test.mjs test/caps.test.mjs test/roundtrip-args.test.mjs test/ticket.test.mjs test/pending-safety.test.mjs",
+    "test:vault": "cd buyer && node --test test/vault-signer.test.mjs test/fees.test.mjs"
   },
   "dependencies": {
     "viem": "2.57.1"
