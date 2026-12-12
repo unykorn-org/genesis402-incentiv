@@ -1,0 +1,2668 @@
+{
+ "schema": "genesis402-incentiv-manifest-v1",
+ "generated_utc": "2026-12-12T23:11:58Z",
+ "method": "Unpaid request to every route listed in https://twin.unykorn.org/.well-known/x402; 402 challenge parsed; Incentiv entry checked for network, asset, payTo, scheme, amount (= Base amount = price x 10^6) and maxTimeoutSeconds <= 300. Nothing paid. A paid 402->200 run per route has NOT been done.",
+ "network": "eip155:24101",
+ "asset": "0x16e43840d8D79896A389a3De85aB0B0210C05685",
+ "payTo": "0xFCc1D28Ad797d65CDDb2A7219c5BE6B062653cb3",
+ "scheme": "incentiv-eoa-tx",
+ "routes_total": 380,
+ "routes_with_correct_incentiv_offer": 375,
+ "routes_without_incentiv_offer": 5,
+ "price_usd_min": 0.001,
+ "price_usd_max": 25,
+ "without_incentiv": [
+  {
+   "name": "examiner-dossier",
+   "path": "/agents/evidence-01/dossier",
+   "reason": "no_incentiv_entry"
+  },
+  {
+   "name": "gatekeeper-market-snapshot",
+   "path": "/agents/intake-01/market-snapshot",
+   "reason": "no_incentiv_entry"
+  },
+  {
+   "name": "ceo-brief",
+   "path": "/agents/ceo/brief",
+   "reason": "no_incentiv_entry"
+  },
+  {
+   "name": "digitalgiant-arena-status",
+   "path": "/agents/digitalgiant/arena-status",
+   "reason": "no_incentiv_entry"
+  },
+  {
+   "name": "compliance-verify-entity",
+   "path": "/agents/compliance/verify-entity",
+   "reason": "no_incentiv_entry"
+  }
+ ],
+ "routes": [
+  {
+   "name": "check-address",
+   "method": "POST",
+   "path": "/check/address",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "risk",
+   "method": "POST",
+   "path": "/risk",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "verdict",
+   "method": "POST",
+   "path": "/v1/verdict",
+   "price_usd": 0.02,
+   "amount_atomic": "20000"
+  },
+  {
+   "name": "genesis-sim",
+   "method": "POST",
+   "path": "/genesis-sim",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "wallet-ops",
+   "method": "POST",
+   "path": "/wallet-ops",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "rwa-screen",
+   "method": "POST",
+   "path": "/rwa-screen",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "llm",
+   "method": "POST",
+   "path": "/llm",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "prove",
+   "method": "POST",
+   "path": "/prove",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "evm-balance",
+   "method": "POST",
+   "path": "/evm-balance",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "evm-contract",
+   "method": "POST",
+   "path": "/evm-contract",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "evm-tx",
+   "method": "POST",
+   "path": "/evm-tx",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "xrpl-account",
+   "method": "POST",
+   "path": "/xrpl-account",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "stellar-account",
+   "method": "POST",
+   "path": "/stellar-account",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "solana-account",
+   "method": "POST",
+   "path": "/solana-account",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "hash",
+   "method": "POST",
+   "path": "/hash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "verify-receipt",
+   "method": "POST",
+   "path": "/verify-receipt",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "chat-completions",
+   "method": "POST",
+   "path": "/v1/chat/completions",
+   "price_usd": 0.002,
+   "amount_atomic": "2000"
+  },
+  {
+   "name": "embeddings",
+   "method": "POST",
+   "path": "/v1/embeddings",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "web-extract",
+   "method": "POST",
+   "path": "/web-extract",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "summarize-url",
+   "method": "POST",
+   "path": "/summarize-url",
+   "price_usd": 0.02,
+   "amount_atomic": "20000"
+  },
+  {
+   "name": "wallet-brief",
+   "method": "POST",
+   "path": "/wallet-brief",
+   "price_usd": 0.03,
+   "amount_atomic": "30000"
+  },
+  {
+   "name": "token-brief",
+   "method": "POST",
+   "path": "/token-brief",
+   "price_usd": 0.03,
+   "amount_atomic": "30000"
+  },
+  {
+   "name": "defi-protocol",
+   "method": "POST",
+   "path": "/defi/protocol",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "defi-top-protocols",
+   "method": "POST",
+   "path": "/defi/top-protocols",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "defi-protocol-search",
+   "method": "POST",
+   "path": "/defi/protocol-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-chains",
+   "method": "POST",
+   "path": "/defi/chains",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-chain-tvl-history",
+   "method": "POST",
+   "path": "/defi/chain-tvl-history",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-yields",
+   "method": "POST",
+   "path": "/defi/yields",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-stablecoins",
+   "method": "POST",
+   "path": "/defi/stablecoins",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-stablecoin",
+   "method": "POST",
+   "path": "/defi/stablecoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-dex-volume",
+   "method": "POST",
+   "path": "/defi/dex-volume",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "defi-fees",
+   "method": "POST",
+   "path": "/defi/fees",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "token-prices",
+   "method": "POST",
+   "path": "/defi/token-prices",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "token-price-history",
+   "method": "POST",
+   "path": "/defi/token-price-history",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-chain-overview",
+   "method": "POST",
+   "path": "/defi/chain-overview",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "wiki-search",
+   "method": "POST",
+   "path": "/research/wiki-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "wiki-summary",
+   "method": "POST",
+   "path": "/research/wiki-summary",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "wikidata-search",
+   "method": "POST",
+   "path": "/research/wikidata-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "wikidata-entity",
+   "method": "POST",
+   "path": "/research/wikidata-entity",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hn-search",
+   "method": "POST",
+   "path": "/research/hn-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hn-front-page",
+   "method": "POST",
+   "path": "/research/hn-front-page",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "arxiv-search",
+   "method": "POST",
+   "path": "/research/arxiv-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "crossref-doi",
+   "method": "POST",
+   "path": "/research/doi",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "crossref-search",
+   "method": "POST",
+   "path": "/research/paper-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "openalex-search",
+   "method": "POST",
+   "path": "/research/openalex-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "npm-package",
+   "method": "POST",
+   "path": "/research/npm-package",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "pypi-package",
+   "method": "POST",
+   "path": "/research/pypi-package",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "crates-package",
+   "method": "POST",
+   "path": "/research/crates-package",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "book-search",
+   "method": "POST",
+   "path": "/research/book-search",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "isbn-lookup",
+   "method": "POST",
+   "path": "/research/isbn",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "sec-company",
+   "method": "POST",
+   "path": "/records/sec-company",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "sec-filings",
+   "method": "POST",
+   "path": "/records/sec-filings",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "sec-financials",
+   "method": "POST",
+   "path": "/records/sec-financials",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "fx-rates",
+   "method": "POST",
+   "path": "/records/fx-rates",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "fx-convert",
+   "method": "POST",
+   "path": "/records/fx-convert",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "fx-history",
+   "method": "POST",
+   "path": "/records/fx-history",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "treasury-yields",
+   "method": "POST",
+   "path": "/records/treasury-yields",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "geocode-address",
+   "method": "POST",
+   "path": "/geocode",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "reverse-geocode",
+   "method": "POST",
+   "path": "/reverse-geocode",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "geocode",
+   "method": "POST",
+   "path": "/geo/geocode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "weather-now",
+   "method": "POST",
+   "path": "/geo/weather-now",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "weather-forecast",
+   "method": "POST",
+   "path": "/geo/weather-forecast",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "air-quality",
+   "method": "POST",
+   "path": "/geo/air-quality",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "public-holidays",
+   "method": "POST",
+   "path": "/geo/public-holidays",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "business-day",
+   "method": "POST",
+   "path": "/geo/business-day",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "country-info",
+   "method": "POST",
+   "path": "/geo/country",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "postal-lookup",
+   "method": "POST",
+   "path": "/geo/postal-code",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "earthquakes",
+   "method": "POST",
+   "path": "/geo/earthquakes",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "us-weather-alerts",
+   "method": "POST",
+   "path": "/geo/weather-alerts",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "vin-decode",
+   "method": "POST",
+   "path": "/records/vin-decode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "vehicle-recalls",
+   "method": "POST",
+   "path": "/records/vehicle-recalls",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "fda-drug-label",
+   "method": "POST",
+   "path": "/records/fda-drug-label",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "fda-recalls",
+   "method": "POST",
+   "path": "/records/fda-recalls",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "federal-register-search",
+   "method": "POST",
+   "path": "/records/federal-register",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "dns-lookup",
+   "method": "POST",
+   "path": "/web/dns",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "email-domain-check",
+   "method": "POST",
+   "path": "/web/email-check",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "whois-domain",
+   "method": "POST",
+   "path": "/web/whois",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "whois-ip",
+   "method": "POST",
+   "path": "/web/ip-whois",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "tls-certificate",
+   "method": "POST",
+   "path": "/web/tls-cert",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "http-headers-audit",
+   "method": "POST",
+   "path": "/web/headers-audit",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "robots-txt",
+   "method": "POST",
+   "path": "/web/robots",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "sitemap",
+   "method": "POST",
+   "path": "/web/sitemap",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "page-meta",
+   "method": "POST",
+   "path": "/web/page-meta",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "rss-feed",
+   "method": "POST",
+   "path": "/web/rss",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "url-unshorten",
+   "method": "POST",
+   "path": "/web/unshorten",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "text-classify",
+   "method": "POST",
+   "path": "/ai/classify",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "text-extract-json",
+   "method": "POST",
+   "path": "/ai/extract",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "text-sentiment",
+   "method": "POST",
+   "path": "/ai/sentiment",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "text-translate",
+   "method": "POST",
+   "path": "/ai/translate",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "text-keywords",
+   "method": "POST",
+   "path": "/ai/keywords",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "text-entities",
+   "method": "POST",
+   "path": "/ai/entities",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "text-summarize",
+   "method": "POST",
+   "path": "/ai/summarize",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "text-rewrite",
+   "method": "POST",
+   "path": "/ai/rewrite",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "text-qa",
+   "method": "POST",
+   "path": "/ai/answer",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "language-detect",
+   "method": "POST",
+   "path": "/ai/language-detect",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "text-to-sql",
+   "method": "POST",
+   "path": "/ai/text-to-sql",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "regex-generate",
+   "method": "POST",
+   "path": "/ai/regex",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "code-explain",
+   "method": "POST",
+   "path": "/ai/code-explain",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "json-repair",
+   "method": "POST",
+   "path": "/ai/json-repair",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "market-snapshot",
+   "method": "POST",
+   "path": "/price/market-snapshot",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "price-bitcoin",
+   "method": "POST",
+   "path": "/price/bitcoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ethereum",
+   "method": "POST",
+   "path": "/price/ethereum",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-tether",
+   "method": "POST",
+   "path": "/price/tether",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-binancecoin",
+   "method": "POST",
+   "path": "/price/binancecoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-solana",
+   "method": "POST",
+   "path": "/price/solana",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-usd-coin",
+   "method": "POST",
+   "path": "/price/usd-coin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ripple",
+   "method": "POST",
+   "path": "/price/ripple",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-dogecoin",
+   "method": "POST",
+   "path": "/price/dogecoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-tron",
+   "method": "POST",
+   "path": "/price/tron",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-cardano",
+   "method": "POST",
+   "path": "/price/cardano",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-avalanche-2",
+   "method": "POST",
+   "path": "/price/avalanche-2",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-chainlink",
+   "method": "POST",
+   "path": "/price/chainlink",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-shiba-inu",
+   "method": "POST",
+   "path": "/price/shiba-inu",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-polkadot",
+   "method": "POST",
+   "path": "/price/polkadot",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-bitcoin-cash",
+   "method": "POST",
+   "path": "/price/bitcoin-cash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-stellar",
+   "method": "POST",
+   "path": "/price/stellar",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-sui",
+   "method": "POST",
+   "path": "/price/sui",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-hedera-hashgraph",
+   "method": "POST",
+   "path": "/price/hedera-hashgraph",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-litecoin",
+   "method": "POST",
+   "path": "/price/litecoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-uniswap",
+   "method": "POST",
+   "path": "/price/uniswap",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-near",
+   "method": "POST",
+   "path": "/price/near",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-aptos",
+   "method": "POST",
+   "path": "/price/aptos",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-internet-computer",
+   "method": "POST",
+   "path": "/price/internet-computer",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ethereum-classic",
+   "method": "POST",
+   "path": "/price/ethereum-classic",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-pepe",
+   "method": "POST",
+   "path": "/price/pepe",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-dai",
+   "method": "POST",
+   "path": "/price/dai",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-monero",
+   "method": "POST",
+   "path": "/price/monero",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-cosmos",
+   "method": "POST",
+   "path": "/price/cosmos",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-filecoin",
+   "method": "POST",
+   "path": "/price/filecoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-arbitrum",
+   "method": "POST",
+   "path": "/price/arbitrum",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-optimism",
+   "method": "POST",
+   "path": "/price/optimism",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-render-token",
+   "method": "POST",
+   "path": "/price/render-token",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-injective-protocol",
+   "method": "POST",
+   "path": "/price/injective-protocol",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-the-graph",
+   "method": "POST",
+   "path": "/price/the-graph",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-maker",
+   "method": "POST",
+   "path": "/price/maker",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-aave",
+   "method": "POST",
+   "path": "/price/aave",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-algorand",
+   "method": "POST",
+   "path": "/price/algorand",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-sonic-3",
+   "method": "POST",
+   "path": "/price/sonic-3",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-mantle",
+   "method": "POST",
+   "path": "/price/mantle",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-kaspa",
+   "method": "POST",
+   "path": "/price/kaspa",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-okb",
+   "method": "POST",
+   "path": "/price/okb",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-crypto-com-chain",
+   "method": "POST",
+   "path": "/price/crypto-com-chain",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-vechain",
+   "method": "POST",
+   "path": "/price/vechain",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-blockstack",
+   "method": "POST",
+   "path": "/price/blockstack",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-immutable-x",
+   "method": "POST",
+   "path": "/price/immutable-x",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-sei-network",
+   "method": "POST",
+   "path": "/price/sei-network",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-celestia",
+   "method": "POST",
+   "path": "/price/celestia",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-lido-dao",
+   "method": "POST",
+   "path": "/price/lido-dao",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ondo-finance",
+   "method": "POST",
+   "path": "/price/ondo-finance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-jupiter-exchange-solana",
+   "method": "POST",
+   "path": "/price/jupiter-exchange-solana",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ethena",
+   "method": "POST",
+   "path": "/price/ethena",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-pendle",
+   "method": "POST",
+   "path": "/price/pendle",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-worldcoin-wld",
+   "method": "POST",
+   "path": "/price/worldcoin-wld",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-bittensor",
+   "method": "POST",
+   "path": "/price/bittensor",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-hyperliquid",
+   "method": "POST",
+   "path": "/price/hyperliquid",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ethena-usde",
+   "method": "POST",
+   "path": "/price/ethena-usde",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-paypal-usd",
+   "method": "POST",
+   "path": "/price/paypal-usd",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-bonk",
+   "method": "POST",
+   "path": "/price/bonk",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-dogwifcoin",
+   "method": "POST",
+   "path": "/price/dogwifcoin",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-floki",
+   "method": "POST",
+   "path": "/price/floki",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-curve-dao-token",
+   "method": "POST",
+   "path": "/price/curve-dao-token",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-jito-governance-token",
+   "method": "POST",
+   "path": "/price/jito-governance-token",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-pyth-network",
+   "method": "POST",
+   "path": "/price/pyth-network",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-raydium",
+   "method": "POST",
+   "path": "/price/raydium",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-ethereum-name-service",
+   "method": "POST",
+   "path": "/price/ethereum-name-service",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-compound-governance-token",
+   "method": "POST",
+   "path": "/price/compound-governance-token",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-chiliz",
+   "method": "POST",
+   "path": "/price/chiliz",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-xdce-crowd-sale",
+   "method": "POST",
+   "path": "/price/xdce-crowd-sale",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-berachain-bera",
+   "method": "POST",
+   "path": "/price/berachain-bera",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-virtual-protocol",
+   "method": "POST",
+   "path": "/price/virtual-protocol",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-aerodrome-finance",
+   "method": "POST",
+   "path": "/price/aerodrome-finance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "price-morpho",
+   "method": "POST",
+   "path": "/price/morpho",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "defi-chain-ethereum",
+   "method": "POST",
+   "path": "/defi/chain/ethereum",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-solana",
+   "method": "POST",
+   "path": "/defi/chain/solana",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-base",
+   "method": "POST",
+   "path": "/defi/chain/base",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-bsc",
+   "method": "POST",
+   "path": "/defi/chain/bsc",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-tron",
+   "method": "POST",
+   "path": "/defi/chain/tron",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-bitcoin",
+   "method": "POST",
+   "path": "/defi/chain/bitcoin",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-arbitrum",
+   "method": "POST",
+   "path": "/defi/chain/arbitrum",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-hyperliquid-l1",
+   "method": "POST",
+   "path": "/defi/chain/hyperliquid-l1",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-monad",
+   "method": "POST",
+   "path": "/defi/chain/monad",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-polygon",
+   "method": "POST",
+   "path": "/defi/chain/polygon",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-avalanche",
+   "method": "POST",
+   "path": "/defi/chain/avalanche",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-bittensor",
+   "method": "POST",
+   "path": "/defi/chain/bittensor",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-plasma",
+   "method": "POST",
+   "path": "/defi/chain/plasma",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-sui",
+   "method": "POST",
+   "path": "/defi/chain/sui",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-op-mainnet",
+   "method": "POST",
+   "path": "/defi/chain/op-mainnet",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-stellar",
+   "method": "POST",
+   "path": "/defi/chain/stellar",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-near",
+   "method": "POST",
+   "path": "/defi/chain/near",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-ink",
+   "method": "POST",
+   "path": "/defi/chain/ink",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-x-layer",
+   "method": "POST",
+   "path": "/defi/chain/x-layer",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-cronos",
+   "method": "POST",
+   "path": "/defi/chain/cronos",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-starknet",
+   "method": "POST",
+   "path": "/defi/chain/starknet",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-provenance",
+   "method": "POST",
+   "path": "/defi/chain/provenance",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-flare",
+   "method": "POST",
+   "path": "/defi/chain/flare",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-gnosis",
+   "method": "POST",
+   "path": "/defi/chain/gnosis",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-mantle",
+   "method": "POST",
+   "path": "/defi/chain/mantle",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-pulsechain",
+   "method": "POST",
+   "path": "/defi/chain/pulsechain",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-stacks",
+   "method": "POST",
+   "path": "/defi/chain/stacks",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-rootstock",
+   "method": "POST",
+   "path": "/defi/chain/rootstock",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-cardano",
+   "method": "POST",
+   "path": "/defi/chain/cardano",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-aptos",
+   "method": "POST",
+   "path": "/defi/chain/aptos",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-dydx",
+   "method": "POST",
+   "path": "/defi/chain/dydx",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-morph",
+   "method": "POST",
+   "path": "/defi/chain/morph",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-mezo",
+   "method": "POST",
+   "path": "/defi/chain/mezo",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "defi-chain-robinhood-chain",
+   "method": "POST",
+   "path": "/defi/chain/robinhood-chain",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "evm-native-balance",
+   "method": "POST",
+   "path": "/evm-native-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-nonce",
+   "method": "POST",
+   "path": "/evm-nonce",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-code",
+   "method": "POST",
+   "path": "/evm-code",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-storage",
+   "method": "POST",
+   "path": "/evm-storage",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-gas-price",
+   "method": "POST",
+   "path": "/evm-gas-price",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-priority-fee",
+   "method": "POST",
+   "path": "/evm-priority-fee",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-fee-history",
+   "method": "POST",
+   "path": "/evm-fee-history",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "evm-block-number",
+   "method": "POST",
+   "path": "/evm-block-number",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-chain-id",
+   "method": "POST",
+   "path": "/evm-chain-id",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-block",
+   "method": "POST",
+   "path": "/evm-block",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-block-by-hash",
+   "method": "POST",
+   "path": "/evm-block-by-hash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-block-tx-count",
+   "method": "POST",
+   "path": "/evm-block-tx-count",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-tx-by-index",
+   "method": "POST",
+   "path": "/evm-tx-by-index",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-receipt",
+   "method": "POST",
+   "path": "/evm-receipt",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-estimate-gas",
+   "method": "POST",
+   "path": "/evm-estimate-gas",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-call",
+   "method": "POST",
+   "path": "/evm-call",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "evm-logs",
+   "method": "POST",
+   "path": "/evm-logs",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "evm-block-receipts",
+   "method": "POST",
+   "path": "/evm-block-receipts",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "evm-proof",
+   "method": "POST",
+   "path": "/evm-proof",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "evm-node-info",
+   "method": "POST",
+   "path": "/evm-node-info",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-balance",
+   "method": "POST",
+   "path": "/erc20-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-supply",
+   "method": "POST",
+   "path": "/erc20-supply",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-allowance",
+   "method": "POST",
+   "path": "/erc20-allowance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-decimals",
+   "method": "POST",
+   "path": "/erc20-decimals",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-symbol",
+   "method": "POST",
+   "path": "/erc20-symbol",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-name",
+   "method": "POST",
+   "path": "/erc20-name",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-nonce",
+   "method": "POST",
+   "path": "/erc20-nonce",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc20-domain-separator",
+   "method": "POST",
+   "path": "/erc20-domain-separator",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "contract-owner",
+   "method": "POST",
+   "path": "/contract-owner",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "contract-paused",
+   "method": "POST",
+   "path": "/contract-paused",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-owner",
+   "method": "POST",
+   "path": "/erc721-owner",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-balance",
+   "method": "POST",
+   "path": "/erc721-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-token-uri",
+   "method": "POST",
+   "path": "/erc721-token-uri",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-token-of-owner",
+   "method": "POST",
+   "path": "/erc721-token-of-owner",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-approved",
+   "method": "POST",
+   "path": "/erc721-approved",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc721-approved-for-all",
+   "method": "POST",
+   "path": "/erc721-approved-for-all",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc1155-balance",
+   "method": "POST",
+   "path": "/erc1155-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc1155-uri",
+   "method": "POST",
+   "path": "/erc1155-uri",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "erc165-supports",
+   "method": "POST",
+   "path": "/erc165-supports",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "xrpl-lines",
+   "method": "POST",
+   "path": "/xrpl-lines",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "xrpl-tx",
+   "method": "POST",
+   "path": "/xrpl-tx",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "xrpl-objects",
+   "method": "POST",
+   "path": "/xrpl-objects",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "xrpl-offers",
+   "method": "POST",
+   "path": "/xrpl-offers",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "xrpl-server-info",
+   "method": "POST",
+   "path": "/xrpl-server-info",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "stellar-tx",
+   "method": "POST",
+   "path": "/stellar-tx",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "stellar-payments",
+   "method": "POST",
+   "path": "/stellar-payments",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-offers",
+   "method": "POST",
+   "path": "/stellar-offers",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "stellar-asset",
+   "method": "POST",
+   "path": "/stellar-asset",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-ledger",
+   "method": "POST",
+   "path": "/stellar-ledger",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-tx",
+   "method": "POST",
+   "path": "/solana-tx",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "solana-signatures",
+   "method": "POST",
+   "path": "/solana-signatures",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "solana-slot",
+   "method": "POST",
+   "path": "/solana-slot",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-epoch",
+   "method": "POST",
+   "path": "/solana-epoch",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-account-info",
+   "method": "POST",
+   "path": "/solana-account-info",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "btc-address",
+   "method": "POST",
+   "path": "/btc-address",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "btc-utxos",
+   "method": "POST",
+   "path": "/btc-utxos",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "btc-tx",
+   "method": "POST",
+   "path": "/btc-tx",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "btc-fees",
+   "method": "POST",
+   "path": "/btc-fees",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-tip",
+   "method": "POST",
+   "path": "/btc-tip",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-block",
+   "method": "POST",
+   "path": "/btc-block",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "btc-mempool",
+   "method": "POST",
+   "path": "/btc-mempool",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha256",
+   "method": "POST",
+   "path": "/hash-sha256",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha512",
+   "method": "POST",
+   "path": "/hash-sha512",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha384",
+   "method": "POST",
+   "path": "/hash-sha384",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha224",
+   "method": "POST",
+   "path": "/hash-sha224",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha1",
+   "method": "POST",
+   "path": "/hash-sha1",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-md5",
+   "method": "POST",
+   "path": "/hash-md5",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha3-256",
+   "method": "POST",
+   "path": "/hash-sha3-256",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-sha3-512",
+   "method": "POST",
+   "path": "/hash-sha3-512",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-blake2b512",
+   "method": "POST",
+   "path": "/hash-blake2b512",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-blake2s256",
+   "method": "POST",
+   "path": "/hash-blake2s256",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-ripemd160",
+   "method": "POST",
+   "path": "/hash-ripemd160",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-keccak256",
+   "method": "POST",
+   "path": "/hash-keccak256",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-hmac",
+   "method": "POST",
+   "path": "/hash-hmac",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-double-sha256",
+   "method": "POST",
+   "path": "/hash-double-sha256",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "hash-hash160",
+   "method": "POST",
+   "path": "/hash-hash160",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-base64",
+   "method": "POST",
+   "path": "/encode-base64",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "decode-base64",
+   "method": "POST",
+   "path": "/decode-base64",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-hex",
+   "method": "POST",
+   "path": "/encode-hex",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "decode-hex",
+   "method": "POST",
+   "path": "/decode-hex",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-base58",
+   "method": "POST",
+   "path": "/encode-base58",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "decode-base58",
+   "method": "POST",
+   "path": "/decode-base58",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "decode-bech32",
+   "method": "POST",
+   "path": "/decode-bech32",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-base32",
+   "method": "POST",
+   "path": "/encode-base32",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-url",
+   "method": "POST",
+   "path": "/encode-url",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "decode-jwt",
+   "method": "POST",
+   "path": "/decode-jwt",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "abi-function-selector",
+   "method": "POST",
+   "path": "/abi-function-selector",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "abi-event-topic",
+   "method": "POST",
+   "path": "/abi-event-topic",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "abi-encode",
+   "method": "POST",
+   "path": "/abi-encode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "abi-decode",
+   "method": "POST",
+   "path": "/abi-decode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-checksum-address",
+   "method": "POST",
+   "path": "/eth-checksum-address",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-units",
+   "method": "POST",
+   "path": "/eth-units",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-contract-address",
+   "method": "POST",
+   "path": "/eth-contract-address",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-message-hash",
+   "method": "POST",
+   "path": "/eth-message-hash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-recover-signer",
+   "method": "POST",
+   "path": "/eth-recover-signer",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-namehash",
+   "method": "POST",
+   "path": "/eth-namehash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-rlp-encode",
+   "method": "POST",
+   "path": "/eth-rlp-encode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-pad-hex",
+   "method": "POST",
+   "path": "/eth-pad-hex",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "address-identify",
+   "method": "POST",
+   "path": "/address-identify",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "base58check-verify",
+   "method": "POST",
+   "path": "/base58check-verify",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "compare-digest",
+   "method": "POST",
+   "path": "/compare-digest",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "merkle-root",
+   "method": "POST",
+   "path": "/merkle-root",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "merkle-verify",
+   "method": "POST",
+   "path": "/merkle-verify",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "json-canonical",
+   "method": "POST",
+   "path": "/json-canonical",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "json-diff",
+   "method": "POST",
+   "path": "/json-diff",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "time-convert",
+   "method": "POST",
+   "path": "/time-convert",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "random-bytes",
+   "method": "POST",
+   "path": "/random-bytes",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "token-price",
+   "method": "POST",
+   "path": "/token-price",
+   "price_usd": 0.004,
+   "amount_atomic": "4000"
+  },
+  {
+   "name": "native-price",
+   "method": "POST",
+   "path": "/native-price",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "token-price-at",
+   "method": "POST",
+   "path": "/token-price-at",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "token-price-change",
+   "method": "POST",
+   "path": "/token-price-change",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "ens-resolve",
+   "method": "POST",
+   "path": "/ens-resolve",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "ens-reverse",
+   "method": "POST",
+   "path": "/ens-reverse",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "ens-text",
+   "method": "POST",
+   "path": "/ens-text",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "evm-address-summary",
+   "method": "POST",
+   "path": "/evm-address-summary",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "evm-token-info",
+   "method": "POST",
+   "path": "/evm-token-info",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "evm-multi-chain-scan",
+   "method": "POST",
+   "path": "/evm-multi-chain-scan",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "xrpl-history",
+   "method": "POST",
+   "path": "/xrpl-history",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "xrpl-gateway-balances",
+   "method": "POST",
+   "path": "/xrpl-gateway-balances",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "xrpl-nfts",
+   "method": "POST",
+   "path": "/xrpl-nfts",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "xrpl-book",
+   "method": "POST",
+   "path": "/xrpl-book",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "stellar-operations",
+   "method": "POST",
+   "path": "/stellar-operations",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-trades",
+   "method": "POST",
+   "path": "/stellar-trades",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-claimable",
+   "method": "POST",
+   "path": "/stellar-claimable",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-liquidity-pools",
+   "method": "POST",
+   "path": "/stellar-liquidity-pools",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "stellar-fee-stats",
+   "method": "POST",
+   "path": "/stellar-fee-stats",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-supply",
+   "method": "POST",
+   "path": "/solana-supply",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-inflation",
+   "method": "POST",
+   "path": "/solana-inflation",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-priority-fees",
+   "method": "POST",
+   "path": "/solana-priority-fees",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-blockhash",
+   "method": "POST",
+   "path": "/solana-blockhash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-rent-exempt",
+   "method": "POST",
+   "path": "/solana-rent-exempt",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "solana-token-balance",
+   "method": "POST",
+   "path": "/solana-token-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-address-txs",
+   "method": "POST",
+   "path": "/btc-address-txs",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "btc-block-at-height",
+   "method": "POST",
+   "path": "/btc-block-at-height",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-difficulty",
+   "method": "POST",
+   "path": "/btc-difficulty",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "calldata-split",
+   "method": "POST",
+   "path": "/calldata-split",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "storage-slot-mapping",
+   "method": "POST",
+   "path": "/storage-slot-mapping",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eip712-hash",
+   "method": "POST",
+   "path": "/eip712-hash",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "encode-packed",
+   "method": "POST",
+   "path": "/encode-packed",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "chain-info",
+   "method": "POST",
+   "path": "/chain-info",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "xrpl-currency-decode",
+   "method": "POST",
+   "path": "/xrpl-currency-decode",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "xrpl-drops",
+   "method": "POST",
+   "path": "/xrpl-drops",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-bits-to-target",
+   "method": "POST",
+   "path": "/btc-bits-to-target",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "btc-script-type",
+   "method": "POST",
+   "path": "/btc-script-type",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "eth-address-from-pubkey",
+   "method": "POST",
+   "path": "/eth-address-from-pubkey",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "percent-change",
+   "method": "POST",
+   "path": "/percent-change",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "apr-apy",
+   "method": "POST",
+   "path": "/apr-apy",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "compound-growth",
+   "method": "POST",
+   "path": "/compound-growth",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "slippage-calc",
+   "method": "POST",
+   "path": "/slippage-calc",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "weighted-average",
+   "method": "POST",
+   "path": "/weighted-average",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "csv-to-json",
+   "method": "POST",
+   "path": "/csv-to-json",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "json-to-csv",
+   "method": "POST",
+   "path": "/json-to-csv",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "json-flatten",
+   "method": "POST",
+   "path": "/json-flatten",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "text-stats",
+   "method": "POST",
+   "path": "/text-stats",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "uuid-v5",
+   "method": "POST",
+   "path": "/uuid-v5",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "screen-sanctions",
+   "method": "POST",
+   "path": "/screen-sanctions",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "contract-verified",
+   "method": "POST",
+   "path": "/contract-verified",
+   "price_usd": 0.006,
+   "amount_atomic": "6000"
+  },
+  {
+   "name": "token-concentration",
+   "method": "POST",
+   "path": "/token-concentration",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "address-activity",
+   "method": "POST",
+   "path": "/address-activity",
+   "price_usd": 0.008,
+   "amount_atomic": "8000"
+  },
+  {
+   "name": "chain-erc20-balance",
+   "method": "POST",
+   "path": "/chain/erc20-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "chain-live-balance",
+   "method": "POST",
+   "path": "/chain/live-balance",
+   "price_usd": 0.003,
+   "amount_atomic": "3000"
+  },
+  {
+   "name": "chain-ens",
+   "method": "POST",
+   "path": "/chain/ens",
+   "price_usd": 0.005,
+   "amount_atomic": "5000"
+  },
+  {
+   "name": "chain-gas-price",
+   "method": "POST",
+   "path": "/chain/gas-price",
+   "price_usd": 0.001,
+   "amount_atomic": "1000"
+  },
+  {
+   "name": "sanctions-name-screen",
+   "method": "POST",
+   "path": "/screen/name",
+   "price_usd": 0.02,
+   "amount_atomic": "20000"
+  },
+  {
+   "name": "entity-lookup",
+   "method": "POST",
+   "path": "/screen/entity",
+   "price_usd": 0.01,
+   "amount_atomic": "10000"
+  },
+  {
+   "name": "counterparty-report",
+   "method": "POST",
+   "path": "/report/counterparty",
+   "price_usd": 0.25,
+   "amount_atomic": "250000"
+  },
+  {
+   "name": "deal-redflags",
+   "method": "POST",
+   "path": "/screen/deal",
+   "price_usd": 0.05,
+   "amount_atomic": "50000"
+  },
+  {
+   "name": "credits-5",
+   "method": "POST",
+   "path": "/credits/5",
+   "price_usd": 5,
+   "amount_atomic": "5000000"
+  },
+  {
+   "name": "credits-25",
+   "method": "POST",
+   "path": "/credits/25",
+   "price_usd": 25,
+   "amount_atomic": "25000000"
+  }
+ ]
+}

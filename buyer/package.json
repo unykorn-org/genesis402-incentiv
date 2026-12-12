@@ -1,0 +1,14 @@
+{
+  "name": "@unykorn/incentiv-buyer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated x402 buyer CLI for Incentiv Mainnet (eip155:24101), incentiv-eoa-tx scheme. Zero dependencies. Signer is injected, never read from a key.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.18.0" },
+  "bin": { "incentiv-buy": "./buy.mjs" },
+  "scripts": {
+    "test": "node --test test/buy.test.mjs test/vault-signer.test.mjs test/caps.test.mjs test/roundtrip-args.test.mjs test/fees.test.mjs test/ticket.test.mjs test/pending-safety.test.mjs"
+  },
+  "dependencies": {}
+}

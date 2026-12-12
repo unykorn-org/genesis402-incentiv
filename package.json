@@ -1,0 +1,22 @@
+{
+  "name": "genesis402-incentiv",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Genesis402 Incentiv lane (eip155:24101): rail module, reference buyer, docs",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "npm run test:rail && npm run test:buyer",
+    "test:rail": "node rail/_ops_incentiv_userop_test.cjs",
+    "test:buyer": "cd buyer && node --test test/buy.test.mjs test/caps.test.mjs test/roundtrip-args.test.mjs test/fees.test.mjs test/ticket.test.mjs test/pending-safety.test.mjs",
+    "test:vault": "cd buyer && node --test test/vault-signer.test.mjs"
+  },
+  "dependencies": {
+    "viem": "2.57.1"
+  },
+  "overrides": {
+    "ws": "8.23.2"
+  }
+}
