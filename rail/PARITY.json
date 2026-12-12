@@ -1,0 +1,8 @@
+{
+  "file": "rail/_ops_incentiv.cjs",
+  "sha256": "7ed8a16a47ebdd9a63460c42f1f94ff6ffc144faa06cf12f6faa6d3eee86ed45",
+  "monorepo": "FTHTrading/UnyKorn-X402-aws",
+  "monorepo_path": "packages/fth-x402-site/_ops_incentiv.cjs",
+  "monorepo_commit": "3816a48",
+  "note": "CI fails if rail/_ops_incentiv.cjs changes without this pin. Before any rail deploy: node scripts/check-rail-parity.mjs <path to the monorepo checkout that will be deployed>."
+}
