@@ -44,7 +44,8 @@ function makePayment(o = {}) {
     ? [{ to: token, value: 0n, data: xfer(o.payTo || PAYTO, o.amount !== undefined ? o.amount : ATOMIC) }]
     : [{ to: o.gasToken || USDC, value: 0n, data: xfer(o.gasTo || PM, 26000n) }, { to: token, value: o.value || 0n, data: xfer(o.payTo || PAYTO, o.amount !== undefined ? o.amount : ATOMIC) }];
   if (o.extraCall) calls = calls.concat([{ to: USDC, value: 0n, data: xfer(OTHER, 1n) }]);
-  const callData = encodeFunctionData({ abi: account, functionName: 'executeBatch', args: [calls.map((c) => c.to), calls.map((c) => c.value), calls.map((c) => c.data)] });
+  let callData = o.rawCallData || encodeFunctionData({ abi: account, functionName: 'executeBatch', args: [calls.map((c) => c.to), calls.map((c) => c.value), calls.map((c) => c.data)] });
+  if (o.mutate) callData = o.mutate(callData);
   const op = { sender: SENDER, nonce: toHex(nonce), callData, callGasLimit: '0x30000', verificationGasLimit: '0x30000', preVerificationGas: '0x10000',
     maxFeePerGas: '0x3b9aca00', maxPriorityFeePerGas: '0x3b9aca00', signature: '0x' + '11'.repeat(65) };
   if (!o.noPaymaster) Object.assign(op, { paymaster: o.paymaster || PM, paymasterVerificationGasLimit: '0x10000', paymasterPostOpGasLimit: '0x10000', paymasterData: o.paymasterData || '0x' });
@@ -265,6 +266,55 @@ const settle = (payment, m, e, ctx) => inc.settle(payment, Object.assign({ price
     assert.strictEqual(replay.ok, false);
     assert.strictEqual(replay.error, 'payment_already_settled');
   });
+  // ---------- adversarial calldata (review: offset smuggling, length mismatch, non-canonical encodings) ----------
+  const canonical = makePayment().payment.payload.userOperation.callData;
+  const sel = canonical.slice(0, 10);
+  await t('adversarial: trailing bytes after a canonical executeBatch are refused (non-canonical)', async () => {
+    const { payment } = makePayment({ mutate: (cd) => cd + '00'.repeat(32) });
+    const m = mock(); const s = await settle(payment, m, env());
+    assert.strictEqual(s.reason, 'invalid_payload'); assert.strictEqual(m.facilitatorCalls().length, 0);
+  });
+  await t('adversarial: arrays of different lengths (dest 2, value 1) are refused', async () => {
+    const body = encodeAbiParameters([{ type: 'address[]' }, { type: 'uint256[]' }, { type: 'bytes[]' }], [[USDC, USDC], [0n], [xfer(PM, 1n), xfer(PAYTO, ATOMIC)]]);
+    const { payment } = makePayment({ rawCallData: sel + body.slice(2) });
+    const m = mock(); const s = await settle(payment, m, env());
+    assert.strictEqual(s.ok, false); assert.strictEqual(s.charged, false); assert.strictEqual(m.facilitatorCalls().length, 0);
+  });
+  await t('adversarial: smuggled offset (head points the func array at a second, different payload) is refused', async () => {
+    // Same args encoded canonically, then the third head word re-pointed past an appended forged bytes[] that pays OTHER.
+    const forged = encodeAbiParameters([{ type: 'bytes[]' }], [[xfer(PM, 26000n), xfer(OTHER, ATOMIC)]]).slice(2 + 64);   // the bytes[] tail without its own head
+    const tail = canonical.slice(10);
+    const newOffset = (tail.length / 2).toString(16).padStart(64, '0');
+    const smuggled = sel + tail.slice(0, 128) + newOffset + tail.slice(192) + forged;
+    const { payment } = makePayment({ rawCallData: smuggled });
+    const m = mock(); const s = await settle(payment, m, env());
+    assert.strictEqual(s.ok, false); assert.strictEqual(s.charged, false); assert.strictEqual(m.facilitatorCalls().length, 0);
+  });
+  await t('property: 300 random byte mutations of the callData never deliver unless the payment call is still exactly USDC transfer(payTo, price)', async () => {
+    let seed = 0x1234567;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed; };
+    const { decodeFunctionData } = require('viem');
+    let delivered = 0, refused = 0;
+    for (let i = 0; i < 300; i++) {
+      const pos = 10 + 2 * (rnd() % ((canonical.length - 10) / 2));
+      const byte = (rnd() % 256).toString(16).padStart(2, '0');
+      const mutated = canonical.slice(0, pos) + byte + canonical.slice(pos + 2);
+      const { payment, hash } = makePayment({ rawCallData: mutated });
+      const m = mock({ rpc: { receipt: () => receipt(hash) } });
+      const s = await settle(payment, m, env());
+      if (s.ok) {
+        delivered++;
+        const d = decodeFunctionData({ abi: account, data: mutated });
+        const pay = decodeFunctionData({ abi: erc20, data: d.args[2][d.args[2].length - 1] });
+        assert.strictEqual(d.args[0][d.args[0].length - 1].toLowerCase(), USDC.toLowerCase(), 'delivered with a different token at byte ' + pos);
+        assert.strictEqual(pay.args[0].toLowerCase(), PAYTO, 'delivered with a different recipient at byte ' + pos);
+        assert.strictEqual(pay.args[1], ATOMIC, 'delivered with a different amount at byte ' + pos);
+      } else refused++;
+    }
+    assert.strictEqual(delivered + refused, 300);
+    assert.ok(refused > 0);
+  });
+
   await t('paymentIdOf a user operation is the recomputed hash, never the payer\'s claimed one', async () => {
     const { payment, hash } = makePayment({ userOpHash: '0x' + 'de'.repeat(32) });
     assert.strictEqual(inc.paymentIdOf(payment), hash);
