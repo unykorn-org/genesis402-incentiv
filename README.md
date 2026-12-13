@@ -9,8 +9,8 @@
 | `rail/_ops_incentiv.cjs` | The Incentiv lane of the Genesis402 rail: offers, local payment checks, facilitator verify/settle, on-chain confirmation. Node built-ins + `viem` only. |
 | `rail/_ops_incentiv_userop_test.cjs` | Smart-account (`incentiv-userop`) tests |
 | `buyer/` | Reference buyer CLI, zero dependencies, caps and no-double-pay rules |
-| `scripts/` | Read-only health check and the round-trip self test |
-| `docs/` | Ground truth (every Incentiv fact with its source), turn-on, runbook, buy-side notes, live catalog manifest |
+| `scripts/` | Read-only health check, round-trip self-test (`--to-smart-account` supported), and smart-account USDC→CENT swap (`incentiv-smart-account.mjs`) |
+| `docs/` | Ground truth, turn-on, runbook, smart-account & Bazaar activation (`USEROP-AND-BAZAAR-ACTIVATION.md`), buy-side notes, live catalog manifest |
 
 The rail itself runs from the Genesis402 monorepo; `rail/_ops_incentiv.cjs` here is the canonical copy of its Incentiv lane.
 
@@ -228,10 +228,10 @@ stateDiagram-v2
 
 | Item | State |
 |---|---|
-| `incentiv-eoa-tx` payments | Live |
-| `incentiv-userop` (ERC-4337 smart accounts, gas in USDC through Incentiv's paymaster; the only scheme Incentiv's own agent wallet pays with) | **Built and tested (31 tests), not yet switched on.** Follows Incentiv SPEC.md section 4 and `@incentiv/x402` 0.2.1: recomputed EntryPoint v0.7 hash, nonce lane bound to the deadline, canonical `executeBatch` with exactly one transfer of the price to payTo, delivery only after the chain shows the operation succeeded with that transfer inside it. |
-| First paid round trip on Incentiv (our own buyer → our rail) | Waiting on test USDC and CENT in the buyer wallet |
-| Joint announcement | After the first paid round trip |
+| `incentiv-eoa-tx` payments | Live on `twin.unykorn.org` (`375/380` routes advertising `eip155:24101`) |
+| `incentiv-userop` (ERC-4337 smart accounts, gas in USDC through Incentiv's paymaster; the only scheme Incentiv's own agent wallet pays with) | **Built and tested (35 rail tests), staged behind `INCENTIV_USEROP_ENABLED=true`.** Follows Incentiv SPEC.md section 4 and `@incentiv/x402` 0.2.1: recomputed EntryPoint v0.7 hash, nonce lane bound to the deadline, canonical `executeBatch` with exactly one transfer of the price to payTo, delivery only after the chain shows the operation succeeded with that transfer inside it. See [USEROP-AND-BAZAAR-ACTIVATION.md](docs/USEROP-AND-BAZAAR-ACTIVATION.md). |
+| Buyer & smart-account funding | **Funded on Incentiv (`24101`):** buyer EOA `0x7d9a65d06dcc435a52D5880C6310Bd6E96c156DB` holds USDC + CENT; deployed smart account `0xa25adE464ad001faddfBF38EA3ba668177Beda9b` holds USDC; `INCENTIV_PAYTO` (`0xFCc1D28Ad797d65CDDb2A7219c5BE6B062653cb3`) is live. |
+| Joint announcement & Bazaar discovery | Staged: `/.well-known/x402-incentiv` + `bazaar` / `incentiv-listing` ([USEROP-AND-BAZAAR-ACTIVATION.md](docs/USEROP-AND-BAZAAR-ACTIVATION.md)) |
 
 ---
 
@@ -242,6 +242,7 @@ stateDiagram-v2
 | **README.md** (this page) | Overview, flows, checks, failure handling |
 | [GROUND-TRUTH.md](docs/GROUND-TRUTH.md) | Every Incentiv fact with its source and read date |
 | [TURN-ON.md](docs/TURN-ON.md) | Configuration and switch-on steps |
+| [USEROP-AND-BAZAAR-ACTIVATION.md](docs/USEROP-AND-BAZAAR-ACTIVATION.md) | Staged runbook for `incentiv-userop`, `/.well-known/x402-incentiv`, and Bazaar discovery |
 | [RUNBOOK.md](docs/RUNBOOK.md) | Incidents, owed payments, rollback |
 | [BUY-SIDE-AND-AGENTS.md](docs/BUY-SIDE-AND-AGENTS.md) | Buying from Incentiv, agent notes |
 | [`buyer/`](buyer/README.md) | Reference buyer |

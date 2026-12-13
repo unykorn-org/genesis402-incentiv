@@ -12,12 +12,14 @@
 //        [--method GET] [--data JSON] [--dry-run] [--skip-bridge] [--resume]
 // --dry-run: read-only checks and the plan; no passphrase, no signing, no transaction, no purchase.
 // --skip-bridge: the USDC is already on Incentiv; do step 4 only.
+// --to-smart-account: bridge to the buyer's own Incentiv smart account (factory getAddress(owner,[0,0],0), read live) and stop
+//           after arrival. That account pays incentiv-userop payments and gas in USDC; it is controlled by the same vault key.
 // --resume: step 4 was paid but its answer was uncertain (503 with a settle ticket, or no answer). Re-sends THAT signed
 //           payment with its X-SETTLE-TICKET from the buyer's pending-purchase state file. No passphrase, nothing is
 //           signed, no new payment. (A plain re-run does the same for a pending route: it never signs a second payment.)
 // The settle ticket is a private bearer secret: it is kept in the state file (mode 600, INCENTIV_BUYER_STATE_FILE or
 // INCENTIV_BUYER_STATE overrides the path) and is never printed. A pending purchase the rail will never resolve is cleared
-// only with `node buyer/buy.mjs --abandon <url>` (review 1211d M-2; docs/incentiv/TURN-ON.md).
+// only with `node buyer/buy.mjs --abandon <url>` (review 1211d M-2; docs/TURN-ON.md).
 import readline from 'node:readline';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -42,7 +44,7 @@ const ARRIVE_TIMEOUT_MS = 15 * 60 * 1000;
 const argv = process.argv.slice(2);
 const stop = (m) => { console.error('\nSTOPPED: ' + m + '\nNothing further was sent.'); process.exit(1); };
 // Review 1211 M-3: every flag at most once (no "first one wins" cap games), known flags only, value flags need a value.
-const VALUE_FLAGS = ['url', 'bridge-usdc', 'pay-max-usdc', 'method', 'data'], BOOL_FLAGS = ['dry-run', 'skip-bridge', 'resume'];
+const VALUE_FLAGS = ['url', 'bridge-usdc', 'pay-max-usdc', 'method', 'data'], BOOL_FLAGS = ['dry-run', 'skip-bridge', 'resume', 'to-smart-account'];
 {
   const seen = new Set();
   for (let i = 0; i < argv.length; i++) {
@@ -152,8 +154,13 @@ if (flag('resume')) {
 } else {
 // ================= read-only preflight =================================================================================
 console.log(`Incentiv round trip  buyer ${BUYER}  bridge ${fmt(bridgeAmt)} USDC  pay max ${fmt(payMax)} USDC  ${dryRun ? '(DRY RUN)' : ''}`);
-const recipient = pad(BUYER.toLowerCase(), { size: 32 });
-const incUsdcBefore = await call(rpcIncentiv, INC_USDC, ERC20, 'balanceOf', [BUYER]);
+const FACTORY = '0xfED842F3C1d054361A840AE863C0b72db5CB2a32';
+const toSA = flag('to-smart-account');
+if (toSA && skipBridge) stop('--to-smart-account bridges; it cannot be used with --skip-bridge');
+const DEST = toSA ? getAddress(await call(rpcIncentiv, FACTORY, parseAbi(['function getAddress(address,bytes32[2],uint256) view returns (address)']), 'getAddress', [BUYER, [pad('0x0'), pad('0x0')], 0n])) : BUYER;
+if (toSA) console.log(`Destination: your Incentiv smart account ${DEST} (owner ${BUYER}, from factory ${FACTORY})`);
+const recipient = pad(DEST.toLowerCase(), { size: 32 });
+const incUsdcBefore = await call(rpcIncentiv, INC_USDC, ERC20, 'balanceOf', [DEST]);
 const cent = BigInt(await rpc(rpcIncentiv, 'eth_getBalance', [BUYER, 'latest']));
 const chainId = parseInt(await rpc(rpcIncentiv, 'eth_chainId', []), 16);
 if (chainId !== INC_CHAIN) stop(`Incentiv RPC reports chain ${chainId}, expected ${INC_CHAIN}`);
@@ -182,7 +189,7 @@ if (!skipBridge) {
 }
 const centNeeded = 120000n * BigInt(await rpc(rpcIncentiv, 'eth_gasPrice', [])) * 2n;
 console.log(`Incentiv gas for the payment: up to ${fmtEth(centNeeded)} CENT; buyer holds ${fmtEth(cent)} CENT${cent < centNeeded ? '  <-- NOT ENOUGH: step 4 will refuse until CENT is added (no faucet or gas-drop is verified)' : ''}`);
-console.log('\nPlan:' + (skipBridge ? '' : `\n  1 approve ${fmt(bridgeAmt)} USDC to ${ROUTER} on Base\n  2 bridge ${fmt(bridgeAmt)} USDC to ${BUYER} on Incentiv (ETH fee ${fmtEth(fee)})\n  3 wait for arrival`) + `\n  4 pay one call at ${url}, max ${fmt(payMax)} USDC, gas in CENT`);
+console.log('\nPlan:' + (skipBridge ? '' : `\n  1 approve ${fmt(bridgeAmt)} USDC to ${ROUTER} on Base\n  2 bridge ${fmt(bridgeAmt)} USDC to ${DEST} on Incentiv (ETH fee ${fmtEth(fee)})\n  3 wait for arrival`) + (toSA ? '\n  (stops after arrival; no payment)' : `\n  4 pay one call at ${url}, max ${fmt(payMax)} USDC, gas in CENT`));
 if (dryRun) { console.log('\nDry run: checks passed or were reported above. No passphrase asked, nothing signed or sent.'); process.exit(0); }
 
 // ================= unlock once, then act with y/n before each action ===================================================
@@ -201,19 +208,20 @@ if (!skipBridge) {
   const quote2 = await call(BASE_RPCS, ROUTER, ROUTER_ABI, 'quoteTransferRemote', [INC_CHAIN, recipient, bridgeAmt]);   // re-quote right before sending
   const fee2 = quote2.filter((q) => q.token === '0x0000000000000000000000000000000000000000').reduce((a, q) => a + q.amount, 0n);
   if (fee2 > ETH_FEE_CAP) stop(`bridge fee moved to ${fmtEth(fee2)} ETH, above the cap`);
-  await confirmStep('Step 2: bridge', [`router ${ROUTER}: transferRemote(24101, ${BUYER}, ${fmt(bridgeAmt)} USDC)`, `ETH value sent with the call: ${fmtEth(fee2)} (Hyperlane gas)`, 'USDC leaves Base now; arrival is on Incentiv']);
+  await confirmStep('Step 2: bridge', [`router ${ROUTER}: transferRemote(24101, ${DEST}, ${fmt(bridgeAmt)} USDC)`, `ETH value sent with the call: ${fmtEth(fee2)} (Hyperlane gas)`, 'USDC leaves Base now; arrival is on Incentiv']);
   await sendBase(signer, ROUTER, encodeFunctionData({ abi: ROUTER_ABI, functionName: 'transferRemote', args: [INC_CHAIN, recipient, bridgeAmt] }), fee2, 'bridge');
 
   console.log('\nStep 3: waiting for USDC on Incentiv (up to 15 minutes; Ctrl+C is safe, then re-run with --skip-bridge)');
   const t0 = Date.now();
   for (;;) {
-    const now = await call(rpcIncentiv, INC_USDC, ERC20, 'balanceOf', [BUYER]);
+    const now = await call(rpcIncentiv, INC_USDC, ERC20, 'balanceOf', [DEST]);
     if (now >= incUsdcBefore + bridgeAmt) { console.log(`  arrived: Incentiv USDC ${fmt(now)}`); break; }
     if (Date.now() - t0 > ARRIVE_TIMEOUT_MS) stop('USDC has not arrived on Incentiv after 15 minutes. Track it at https://explorer.bridge.incentiv.io before doing anything else');
     await new Promise((r) => setTimeout(r, 15000));
   }
 }
 
+if (toSA) { console.log(`\nDone: the USDC is in your smart account ${DEST}. Nothing further was sent.`); process.exit(0); }
 const centNow = BigInt(await rpc(rpcIncentiv, 'eth_getBalance', [BUYER, 'latest']));
 if (centNow < centNeeded) stop(`buyer holds ${fmtEth(centNow)} CENT on Incentiv, needs about ${fmtEth(centNeeded)} for gas. Add CENT, then re-run with --skip-bridge. The bridged USDC is safe on Incentiv`);
 
