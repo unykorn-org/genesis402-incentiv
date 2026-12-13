@@ -165,6 +165,23 @@ export function buildBazaarExtension(route) {
   return ext;
 }
 
+export function sanitizeBazaarExtension(rawExt, route) {
+  if (
+    rawExt &&
+    typeof rawExt === 'object' &&
+    rawExt.info?.input?.type === 'http' &&
+    rawExt.schema &&
+    typeof rawExt.schema === 'object'
+  ) {
+    const cleaned = {
+      info: rawExt.info,
+      schema: sanitizeSchema(rawExt.schema)
+    };
+    if (JSON.stringify(cleaned).length <= 4096) return cleaned;
+  }
+  return buildBazaarExtension(route);
+}
+
 export function pickCatalogRequirements(r) {
   const kept = {};
   const ep = r?.extra?.entryPoint;
@@ -283,18 +300,6 @@ export function createCappedBuyerSigner(account, { maxTotalAtomic, allowlistedPa
 
 const TWIN_ROUTES = [
   {
-    id: 'chain-gas-price',
-    method: 'POST',
-    path: '/chain/gas-price',
-    title: 'Live EVM Gas Price Oracle',
-    description: 'Reads live EIP-1559 base fee and priority fee on Base, Ethereum, Polygon, Arbitrum, or Optimism with signed Ed25519 receipt.',
-    tags: ['gas', 'evm', 'oracle', 'base', 'genesis402'],
-    serviceName: 'Genesis402',
-    inputSchema: { type: 'object', properties: { chain: { type: 'string' } } },
-    exampleInput: { chain: 'base' },
-    exampleOutput: { chain: 'base', base_fee_gwei: '0.01' }
-  },
-  {
     id: 'hash-sha256',
     method: 'POST',
     path: '/hash-sha256',
@@ -319,18 +324,6 @@ const TWIN_ROUTES = [
     exampleOutput: { verdict: 'pass', address: USDC }
   },
   {
-    id: 'prove',
-    method: 'POST',
-    path: '/prove',
-    title: 'Signed Timestamped Existence Proof',
-    description: 'Produces an Ed25519-signed, hash-chained existence receipt for text or a precomputed SHA-256 digest.',
-    tags: ['proof', 'attestation', 'ed25519', 'timestamp', 'audit'],
-    serviceName: 'Genesis402',
-    inputSchema: { type: 'object', properties: { text: { type: 'string' }, sha256: { type: 'string' } } },
-    exampleInput: { text: 'Genesis402 Incentiv Bazaar existence proof' },
-    exampleOutput: { receipt_id: 'g402-proof', signed: true }
-  },
-  {
     id: 'llm',
     method: 'POST',
     path: '/v1/chat/completions',
@@ -345,15 +338,38 @@ const TWIN_ROUTES = [
 ];
 
 async function rpcPost(url, method, params) {
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-    signal: AbortSignal.timeout(30000)
-  });
-  const j = await r.json();
-  if (j.error) throw new Error(`${method}: ${j.error.message}`);
-  return j.result;
+  let lastErr;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; unykorn-incentiv)' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        signal: AbortSignal.timeout(30000)
+      });
+      const j = await r.json();
+      if (j.error) throw new Error(`${method}: ${j.error.message}`);
+      return j.result;
+    } catch (e) {
+      lastErr = e;
+      await delay(600 * (i + 1));
+    }
+  }
+  throw lastErr;
+}
+
+async function fetchWithRetry(url, init = {}, attempts = 3) {
+  let lastErr;
+  const headers = { 'user-agent': 'Mozilla/5.0 (compatible; unykorn-incentiv)', ...(init.headers || {}) };
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fetch(url, { ...init, headers, signal: init.signal || AbortSignal.timeout(20000) });
+    } catch (e) {
+      lastErr = e;
+      if (i + 1 < attempts) await delay(800 * (i + 1));
+    }
+  }
+  throw lastErr;
 }
 
 async function sendUserOpProof(viem, buyerSigner, merchantSigner, origin, route) {
@@ -368,7 +384,7 @@ async function sendUserOpProof(viem, buyerSigner, merchantSigner, origin, route)
   const read = async (to, abi, fn, args = []) => decodeFunctionResult({ abi, functionName: fn, data: await rpcPost(RPC_URL, 'eth_call', [{ to, data: encodeFunctionData({ abi, functionName: fn, args }) }, 'latest']) });
   const first = (v) => (Array.isArray(v) ? v[0] : v);
   const url = `${origin}${route.path}`;
-  const cRes = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(route.exampleInput || {}) });
+  const cRes = await fetchWithRetry(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(route.exampleInput || {}) });
   if (cRes.status !== 402) throw new Error(`UserOp probe ${url} returned ${cRes.status}`);
   const hdr = cRes.headers.get('payment-required');
   const ch = hdr ? JSON.parse(Buffer.from(hdr, 'base64').toString('utf8')) : await cRes.json();
@@ -517,8 +533,8 @@ async function runCli() {
 
   // Fetch catalogs for the two 100-endpoint domains + existing Bazaar listings
   const [cat1, cat2, existingBazaar, centWeiHex] = await Promise.all([
-    fetch('https://incentiv.genesis402.com/catalog').then((r) => r.json()),
-    fetch('https://incentiv.digitalgiant.xyz/catalog').then((r) => r.json()),
+    fetchWithRetry('https://incentiv.genesis402.com/catalog').then((r) => r.json()),
+    fetchWithRetry('https://incentiv.digitalgiant.xyz/catalog').then((r) => r.json()),
     fetchAllBazaar(),
     rpcPost(RPC_URL, 'eth_getBalance', [BUYER_EOA, 'latest'])
   ]);
@@ -604,7 +620,15 @@ async function runCli() {
       }
 
       const url = `${group.origin}${route.path}`;
-      const cRes = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(route.exampleInput || {}), signal: AbortSignal.timeout(20000) });
+      let cRes;
+      try {
+        cRes = await fetchWithRetry(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(route.exampleInput || {}) });
+      } catch (e) {
+        const item = { url, http_status: 0, amount_usdc: null, tx_hash: null, bazaar_status: null, error: `probe_failed: ${e?.message || e}` };
+        results.push(item);
+        console.log(`[${results.length}/${totalPending}] ERR ${url} | err=${item.error}`);
+        continue;
+      }
       const cText = await cRes.text();
       if (cRes.status !== 402) {
         results.push({ url, status: cRes.status, error: `expected 402: ${cText.slice(0, 120)}` });
@@ -631,12 +655,14 @@ async function runCli() {
         data: viem.encodeFunctionData({ abi: transferAbi, functionName: 'transfer', args: [offer.payTo, amt] }),
         accessList: [{ address: deadlineMarker(validUntil), storageKeys: [] }]
       });
-      const bazaar = ch.extensions?.bazaar || buildBazaarExtension(route);
+      const bazaar = sanitizeBazaarExtension(ch.extensions?.bazaar, route);
+      const rawSvc = route.serviceName || ch.resource?.serviceName || 'Incentiv x402 Suite';
+      const cleanSvc = typeof rawSvc === 'string' && rawSvc.length <= 32 && /^[\x20-\x7e]+$/.test(rawSvc) ? rawSvc : 'Genesis402';
       const resource = {
         url: ch.resource?.url || url,
         description: sanitizeDescription(ch.resource?.description || route.description) || route.title,
         mimeType: ch.resource?.mimeType || 'application/json',
-        serviceName: route.serviceName || ch.resource?.serviceName || 'Incentiv x402 Suite',
+        serviceName: cleanSvc,
         ...(sanitizeTags(ch.resource?.tags || route.tags) ? { tags: sanitizeTags(ch.resource?.tags || route.tags) } : {})
       };
       const listingExp = Math.floor(Date.now() / 1000) + 240;
@@ -654,12 +680,37 @@ async function runCli() {
         extensions: { bazaar, 'incentiv-listing': { info: { expiresAt: listingExp, signatures: { [built.digest]: sig } } } }
       })).toString('base64');
 
-      const paidRes = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'PAYMENT-SIGNATURE': payHdr },
-        body: JSON.stringify(route.exampleInput || {}),
-        signal: AbortSignal.timeout(75000)
-      });
+      let paidRes;
+      try {
+        paidRes = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; unykorn-incentiv)', 'PAYMENT-SIGNATURE': payHdr },
+          body: JSON.stringify(route.exampleInput || {}),
+          signal: AbortSignal.timeout(75000)
+        });
+      } catch (e) {
+        await delay(3000);
+        try {
+          const pendingNonce = Number(await rpcPost(RPC_URL, 'eth_getTransactionCount', [BUYER_EOA, 'pending']));
+          if (pendingNonce === nonce) {
+            buyerSigner.revertUncharged(amt);
+          } else {
+            nonce = pendingNonce;
+          }
+        } catch {}
+        const item = {
+          url,
+          http_status: 0,
+          amount_usdc: formatUsdc(amt),
+          tx_hash: null,
+          bazaar_status: null,
+          error: 'fetch_failed'
+        };
+        results.push(item);
+        console.log(`[${results.length}/${totalPending}] ERR ${url} | usdc=${item.amount_usdc} | err=fetch_failed (${e?.message || e})`);
+        await delay(500);
+        continue;
+      }
       const paidBody = await paidRes.json().catch(() => null);
       if (paidRes.status >= 200 && paidRes.status < 300) {
         nonce += 1;
@@ -693,14 +744,19 @@ async function runCli() {
   let userOpProof = null;
   if (!skipUserOp) {
     console.log('Running Smart Account (incentiv-userop) USDC-gas live proof...');
-    userOpProof = await sendUserOpProof(
-      viem,
-      buyerSigner,
-      merchantSigners[MERCHANTS.genesis402.toLowerCase()],
-      'https://incentiv.genesis402.com',
-      cat1.endpoints[0]
-    );
-    console.log('[UserOp]', JSON.stringify(userOpProof));
+    try {
+      userOpProof = await sendUserOpProof(
+        viem,
+        buyerSigner,
+        merchantSigners[MERCHANTS.genesis402.toLowerCase()],
+        'https://incentiv.genesis402.com',
+        cat1.endpoints[0]
+      );
+      console.log('[UserOp]', JSON.stringify(userOpProof));
+    } catch (e) {
+      userOpProof = { scheme: 'incentiv-userop', status: 0, error: e?.message || String(e) };
+      console.log('[UserOp] ERR:', userOpProof.error);
+    }
   }
 
   await delay(2000);

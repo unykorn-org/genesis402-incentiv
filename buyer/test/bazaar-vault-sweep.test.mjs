@@ -9,7 +9,8 @@ import {
   buildBazaarExtension,
   buildListingTypedData,
   createCappedBuyerSigner,
-  createLockedListingSigner
+  createLockedListingSigner,
+  sanitizeBazaarExtension
 } from '../bazaar-vault-sweep.mjs';
 import { CHAIN_ID, USDC, deadlineMarker, transferData } from '../lib.mjs';
 
@@ -107,4 +108,29 @@ test('createCappedBuyerSigner enforces allowlisted payTos and cumulative USDC sw
   assert.equal(buyer.getSpentAtomic(), 2000n);
   buyer.revertUncharged(5000n);
   assert.equal(buyer.getSpentAtomic(), 0n);
+});
+
+test('sanitizeBazaarExtension strips regex/extra top-level keys from twin challenges', () => {
+  const dirtyTwin = {
+    title: 'SHA-256 digest',
+    category: 'hashing',
+    info: { input: { type: 'http', method: 'POST', bodyType: 'json', body: { text: 'hi' } } },
+    schema: {
+      type: 'object',
+      properties: {
+        input: {
+          type: 'object',
+          properties: {
+            body: {
+              type: 'object',
+              properties: { hex: { type: 'string', pattern: '^0x[0-9a-fA-F]*$' } }
+            }
+          }
+        }
+      }
+    }
+  };
+  const cleaned = sanitizeBazaarExtension(dirtyTwin, { method: 'POST', exampleInput: { text: 'hi' } });
+  assert.deepEqual(Object.keys(cleaned).sort(), ['info', 'schema']);
+  assert.equal(cleaned.schema.properties.input.properties.body.properties.hex.pattern, undefined);
 });
