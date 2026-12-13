@@ -517,14 +517,51 @@ async function fetchAllBazaar(limit = 100) {
   return items;
 }
 
+/**
+ * Select alternating flagship endpoints across incentiv.genesis402.com and
+ * incentiv.digitalgiant.xyz that do not yet advertise `incentiv-userop` on Bazaar.
+ */
+export function selectUserOpTargets({ existingBazaar = [], cat1Endpoints = [], cat2Endpoints = [], limit = 1, force = false } = {}) {
+  const n = Math.max(0, Math.trunc(Number(limit) || 0));
+  if (n === 0) return [];
+  const listed = new Set(
+    existingBazaar
+      .filter((it) => Array.isArray(it?.accepts) && it.accepts.some((a) => a.scheme === 'incentiv-userop'))
+      .map((it) => it.resource)
+  );
+  const p1 = cat1Endpoints.slice(0, 50);
+  const p2 = cat2Endpoints.slice(50, 100);
+  const maxLen = Math.max(p1.length, p2.length);
+  const candidates = [];
+  for (let i = 0; i < maxLen; i++) {
+    if (p1[i]) candidates.push({ origin: 'https://incentiv.genesis402.com', merchant: MERCHANTS.genesis402, route: p1[i] });
+    if (p2[i]) candidates.push({ origin: 'https://incentiv.digitalgiant.xyz', merchant: MERCHANTS.digitalgiant, route: p2[i] });
+  }
+  const seen = new Set();
+  const out = [];
+  for (const c of candidates) {
+    const url = `${c.origin}${c.route.path}`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    if (!force && listed.has(url)) continue;
+    out.push({ ...c, url });
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
 async function runCli() {
   const args = process.argv.slice(2);
   const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
   const smoke = args.includes('--smoke');
   const force = args.includes('--force');
-  const skipUserOp = args.includes('--no-userop');
+  const userOpOnly = args.includes('--userop-only');
+  const skipUserOp = args.includes('--no-userop') && !userOpOnly;
+  const userOpTop = Math.max(1, Math.min(100, parseInt(opt('userop-top', '1'), 10) || 1));
   const maxTotalAtomic = parseDecimalAtomic(opt('max-total-usdc', smoke ? '0.02' : '0.55'));
   if (maxTotalAtomic > MAX_SWEEP_CEILING_ATOMIC) throw new Error(`max-total-usdc above 1.00 USDC ceiling`);
+  const maxUserOpAtomic = parseDecimalAtomic(opt('max-userop-usdc', '0.60'));
+  if (maxUserOpAtomic > MAX_SWEEP_CEILING_ATOMIC) throw new Error(`max-userop-usdc above 1.00 USDC ceiling`);
 
   const { viem, accounts } = await loadViem();
   const libPath = process.env.INCENTIV_VAULT_LIB || DEFAULT_LIB;
@@ -546,7 +583,9 @@ async function runCli() {
   const filterPending = (origin, list) =>
     force ? list : list.filter((r) => !eoaListedUrls.has(`${origin}${r.path}`));
 
-  const plan = smoke
+  const plan = userOpOnly
+    ? []
+    : smoke
     ? [
         { origin: 'https://twin.unykorn.org', merchant: MERCHANTS.twin, routes: [TWIN_ROUTES[0]] },
         { origin: 'https://incentiv.genesis402.com', merchant: MERCHANTS.genesis402, routes: [cat1.endpoints[0]] },
@@ -558,14 +597,28 @@ async function runCli() {
         { origin: 'https://incentiv.digitalgiant.xyz', merchant: MERCHANTS.digitalgiant, routes: filterPending('https://incentiv.digitalgiant.xyz', cat2.endpoints.slice(50, 100)) }
       ];
 
+  const userOpTargets = skipUserOp
+    ? []
+    : selectUserOpTargets({
+        existingBazaar,
+        cat1Endpoints: cat1.endpoints,
+        cat2Endpoints: cat2.endpoints,
+        limit: userOpTop,
+        force
+      });
+
   const totalPending = plan.reduce((n, g) => n + g.routes.length, 0);
   const centBal = Number(BigInt(centWeiHex)) / 1e18;
   const estCentNeeded = totalPending * 1.8 + 8;
-  console.log(`Sweep plan (${smoke ? 'SMOKE' : 'FULL'}${force ? ', --force' : ''}): ${plan.map((g) => `${g.origin} (${g.routes.length})`).join(', ')} | total=${totalPending} | cap=${formatUsdc(maxTotalAtomic)} USDC`);
-  console.log(`Buyer EOA CENT=${centBal.toFixed(2)} (est. needed ~${estCentNeeded.toFixed(0)} CENT for ${totalPending} EOA txs)`);
-  if (!smoke && centBal < estCentNeeded) {
-    console.log(`WARNING: ${centBal.toFixed(2)} CENT may run low before all ${totalPending} txs finish. Top up first via:`);
-    console.log(`  $env:INCENTIV_BUYER_ADDRESS = '${BUYER_EOA}'; node scripts/incentiv-smart-account.mjs swap --usdc 0.25`);
+  if (userOpOnly) {
+    console.log(`Sweep plan (USEROP-ONLY${force ? ', --force' : ''}): targets=${userOpTargets.length} | userop_cap=${formatUsdc(maxUserOpAtomic)} USDC (gas paid in USDC via Paymaster, 0 CENT needed)`);
+  } else {
+    console.log(`Sweep plan (${smoke ? 'SMOKE' : 'FULL'}${force ? ', --force' : ''}): ${plan.map((g) => `${g.origin} (${g.routes.length})`).join(', ')} | total=${totalPending} | cap=${formatUsdc(maxTotalAtomic)} USDC | userop_targets=${userOpTargets.length}`);
+    console.log(`Buyer EOA CENT=${centBal.toFixed(2)} (est. needed ~${estCentNeeded.toFixed(0)} CENT for ${totalPending} EOA txs)`);
+    if (!smoke && totalPending > 0 && centBal < estCentNeeded) {
+      console.log(`WARNING: ${centBal.toFixed(2)} CENT may run low before all ${totalPending} txs finish. Top up first via:`);
+      console.log(`  $env:INCENTIV_BUYER_ADDRESS = '${BUYER_EOA}'; node scripts/swap-eoa-usdc-to-cent.mjs --usdc 0.35`);
+    }
   }
 
   // Verify all wallets exist in vault BEFORE prompting
@@ -741,23 +794,39 @@ async function runCli() {
     }
   }
 
-  let userOpProof = null;
-  if (!skipUserOp) {
-    console.log('Running Smart Account (incentiv-userop) USDC-gas live proof...');
-    try {
-      userOpProof = await sendUserOpProof(
-        viem,
-        buyerSigner,
-        merchantSigners[MERCHANTS.genesis402.toLowerCase()],
-        'https://incentiv.genesis402.com',
-        cat1.endpoints[0]
-      );
-      console.log('[UserOp]', JSON.stringify(userOpProof));
-    } catch (e) {
-      userOpProof = { scheme: 'incentiv-userop', status: 0, error: e?.message || String(e) };
-      console.log('[UserOp] ERR:', userOpProof.error);
+  const userOpResults = [];
+  let userOpSpentAtomic = 0n;
+  if (!skipUserOp && userOpTargets.length > 0) {
+    console.log(`Running Smart Account (incentiv-userop) USDC-gas live proofs for ${userOpTargets.length} endpoint(s)...`);
+    for (let i = 0; i < userOpTargets.length; i++) {
+      const tgt = userOpTargets[i];
+      const estRouteTotalAtomic = BigInt(tgt.route.price_atomic || 0) + 55000n; // price + paymaster gas headroom
+      if (userOpSpentAtomic + estRouteTotalAtomic > maxUserOpAtomic) {
+        console.log(`[UserOp ${i + 1}/${userOpTargets.length}] STOPPED: estimated cumulative UserOp spend would exceed --max-userop-usdc ${formatUsdc(maxUserOpAtomic)}`);
+        break;
+      }
+      try {
+        const res = await sendUserOpProof(
+          viem,
+          buyerSigner,
+          merchantSigners[tgt.merchant.toLowerCase()],
+          tgt.origin,
+          tgt.route
+        );
+        if (res.status >= 200 && res.status < 300) {
+          userOpSpentAtomic += BigInt(tgt.route.price_atomic || 0) + parseDecimalAtomic(res.gas_fee_usdc || '0');
+        }
+        userOpResults.push(res);
+        console.log(`[UserOp ${i + 1}/${userOpTargets.length}] ${res.status} ${res.url} | gas=${res.gas_fee_usdc} | bazaar=${res.bazaar_status || 'n/a'} | tx=${res.tx_hash || 'none'}`);
+        await delay(400);
+      } catch (e) {
+        const errItem = { url: tgt.url, scheme: 'incentiv-userop', status: 0, error: e?.message || String(e) };
+        userOpResults.push(errItem);
+        console.log(`[UserOp ${i + 1}/${userOpTargets.length}] ERR ${tgt.url}:`, errItem.error);
+      }
     }
   }
+  const userOpProof = userOpResults[0] || null;
 
   await delay(2000);
   const bazaarItems = await fetchAllBazaar();
@@ -770,18 +839,20 @@ async function runCli() {
   }
   const report = {
     at: new Date().toISOString(),
-    mode: smoke ? 'smoke' : 'full',
+    mode: userOpOnly ? 'userop-only' : (smoke ? 'smoke' : 'full'),
     total_usdc_spent: formatUsdc(buyerSigner.getSpentAtomic()),
+    total_userop_usdc_spent: formatUsdc(userOpSpentAtomic),
     succeeded_2xx: results.filter((r) => r.http_status >= 200 && r.http_status < 300).length,
     attempted: results.length,
     userop_proof: userOpProof,
+    userop_results: userOpResults,
     bazaar_catalog_total: bazaarItems.length,
     bazaar_by_host: byHost,
     results
   };
   const outPath = path.resolve(HERE, '..', 'bazaar-proof-report.json');
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
-  console.log(`\nDONE: ${report.succeeded_2xx}/${report.attempted} paid 200 | spent=${report.total_usdc_spent} USDC | Bazaar hosts=${JSON.stringify(byHost)} | report=${outPath}`);
+  console.log(`\nDONE: EOA ${report.succeeded_2xx}/${report.attempted} | UserOp ${userOpResults.filter((r) => r.status >= 200 && r.status < 300).length}/${userOpResults.length} | EOA spent=${report.total_usdc_spent} USDC | UserOp spent=${report.total_userop_usdc_spent} USDC | Bazaar hosts=${JSON.stringify(byHost)} | report=${outPath}`);
 }
 
 const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

@@ -10,7 +10,8 @@ import {
   buildListingTypedData,
   createCappedBuyerSigner,
   createLockedListingSigner,
-  sanitizeBazaarExtension
+  sanitizeBazaarExtension,
+  selectUserOpTargets
 } from '../bazaar-vault-sweep.mjs';
 import { CHAIN_ID, USDC, deadlineMarker, transferData } from '../lib.mjs';
 
@@ -133,4 +134,29 @@ test('sanitizeBazaarExtension strips regex/extra top-level keys from twin challe
   const cleaned = sanitizeBazaarExtension(dirtyTwin, { method: 'POST', exampleInput: { text: 'hi' } });
   assert.deepEqual(Object.keys(cleaned).sort(), ['info', 'schema']);
   assert.equal(cleaned.schema.properties.input.properties.body.properties.hex.pattern, undefined);
+});
+
+test('selectUserOpTargets alternates hosts, skips existing incentiv-userop listings, and respects force/limit', () => {
+  const cat1 = Array.from({ length: 50 }, (_, i) => ({ path: `/p1/${i}`, price_atomic: '1000' }));
+  const cat2 = Array.from({ length: 100 }, (_, i) => ({ path: `/p2/${i}`, price_atomic: '1000' }));
+  const existingBazaar = [
+    { resource: 'https://incentiv.genesis402.com/p1/0', accepts: [{ scheme: 'incentiv-userop' }] },
+    { resource: 'https://incentiv.digitalgiant.xyz/p2/50', accepts: [{ scheme: 'incentiv-eoa-tx' }] }
+  ];
+
+  const picked = selectUserOpTargets({ existingBazaar, cat1Endpoints: cat1, cat2Endpoints: cat2, limit: 3, force: false });
+  assert.deepEqual(
+    picked.map((x) => x.url),
+    [
+      'https://incentiv.digitalgiant.xyz/p2/50',
+      'https://incentiv.genesis402.com/p1/1',
+      'https://incentiv.digitalgiant.xyz/p2/51'
+    ]
+  );
+
+  const forced = selectUserOpTargets({ existingBazaar, cat1Endpoints: cat1, cat2Endpoints: cat2, limit: 2, force: true });
+  assert.deepEqual(
+    forced.map((x) => x.url),
+    ['https://incentiv.genesis402.com/p1/0', 'https://incentiv.digitalgiant.xyz/p2/50']
+  );
 });
