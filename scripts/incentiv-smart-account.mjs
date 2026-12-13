@@ -126,11 +126,13 @@ const swapCalls = [
 const withFee = (g) => [call(C.usdc, encodeFunctionData({ abi: ABI.erc20, functionName: 'transfer', args: [C.paymaster, g] })), ...swapCalls];
 const requiredCent = (op) => {
   let ver = op.verificationGasLimit; if (maxVer !== 0n && ver > maxVer) ver = maxVer;
-  let total = op.callGasLimit + ver + op.preVerificationGas; if (total < minGas) total = minGas;
+  const pmVer = op.paymasterVerificationGasLimit ?? 300000n;
+  const pmPost = op.paymasterPostOpGasLimit ?? 50000n;
+  let total = op.callGasLimit + ver + op.preVerificationGas + pmVer + pmPost; if (total < minGas) total = minGas;
   return (total * op.maxFeePerGas * coef) / 10000n;
 };
 async function usdcFor(cent) {
-  let amt = cent === 0n ? 0n : ((await quoteIn(cent)) * 102n) / 100n;
+  let amt = cent === 0n ? 0n : ((await quoteIn(cent)) * 115n) / 100n;
   if (amt < minPay) amt = minPay;
   for (let i = 0; i < 6; i++) { if ((await quoteOut(amt)) >= cent) return amt; amt += amt / 20n || 1n; }
   stop('the pool cannot quote a gas fee the paymaster accepts');
@@ -143,7 +145,7 @@ const op = {
   callData: '0x', callGasLimit: 0n, verificationGasLimit: 0n, preVerificationGas: 0n, maxFeePerGas, maxPriorityFeePerGas: tip,
   paymaster: C.paymaster, paymasterVerificationGasLimit: 500000n, paymasterPostOpGasLimit: 50000n, paymasterData: '0x', signature: '0x'
 };
-let gasFee = await usdcFor(requiredCent({ callGasLimit: 600000n, verificationGasLimit: 100000n, preVerificationGas: 100000n, maxFeePerGas }));
+let gasFee = await usdcFor(requiredCent({ callGasLimit: 600000n, verificationGasLimit: 100000n, preVerificationGas: 100000n, paymasterVerificationGasLimit: 500000n, paymasterPostOpGasLimit: 50000n, maxFeePerGas }));
 op.callData = batch(withFee(gasFee));
 const ephemeral = accounts.privateKeyToAccount(accounts.generatePrivateKey());   // estimation only; never signs anything real
 for (let i = 0; i < 2; i++) {
