@@ -1,6 +1,6 @@
 # Incentiv USDC lane: runbook
 
-Status of this lane: TESTED WITH MOCKS. Nothing here has been run against the live rail or with real money.
+Status of this lane: LIVE on `twin.unykorn.org` (`incentiv-eoa-tx`, `375/380` routes offering `eip155:24101`). `incentiv-userop` (smart accounts, gas in USDC via paymaster) is built and tested behind `INCENTIV_USEROP_ENABLED=true` — see [USEROP-AND-BAZAAR-ACTIVATION.md](USEROP-AND-BAZAAR-ACTIVATION.md).
 
 ## What it does
 When `INCENTIV_ENABLED=true`, the 402 challenge also offers one option on `eip155:24101`: `incentiv-eoa-tx`, priced like every other lane (USDC, 6 decimals), paid to `INCENTIV_PAYTO`. The buyer needs `@incentiv/x402` (stock x402 clients cannot pay these schemes). The rail checks the payment itself, then asks the Incentiv facilitator to `/verify` and `/settle`. It delivers only after a clean `success:true` whose `network`, `amount` and `payer` are all present and match the quote and whose `transaction` equals keccak256 of the payer's signed transaction, and writes one receipt per settled transaction through the same ledger as every other lane.
