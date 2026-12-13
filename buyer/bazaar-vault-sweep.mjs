@@ -253,6 +253,10 @@ export function createCappedBuyerSigner(account, { maxTotalAtomic, allowlistedPa
   return {
     address: account.address,
     getSpentAtomic: () => spentAtomic,
+    revertUncharged: (amount) => {
+      const a = BigInt(amount);
+      spentAtomic = spentAtomic >= a ? spentAtomic - a : 0n;
+    },
     async signTransaction(tx) {
       if (Number(tx.chainId) !== CHAIN_ID) throw new Error(`refused chainId ${tx.chainId}`);
       if (String(tx.to || '').toLowerCase() !== USDC.toLowerCase()) throw new Error(`refused target ${tx.to}`);
@@ -279,16 +283,28 @@ export function createCappedBuyerSigner(account, { maxTotalAtomic, allowlistedPa
 
 const TWIN_ROUTES = [
   {
-    id: 'llm',
+    id: 'chain-gas-price',
     method: 'POST',
-    path: '/v1/chat/completions',
-    title: 'Genesis402 LLM Chat Completions',
-    description: 'OpenAI-compatible chat completion powered by local GPU inference with signed Ed25519 receipt.',
-    tags: ['llm', 'inference', 'chat', 'ai', 'genesis402'],
+    path: '/chain/gas-price',
+    title: 'Live EVM Gas Price Oracle',
+    description: 'Reads live EIP-1559 base fee and priority fee on Base, Ethereum, Polygon, Arbitrum, or Optimism with signed Ed25519 receipt.',
+    tags: ['gas', 'evm', 'oracle', 'base', 'genesis402'],
     serviceName: 'Genesis402',
-    inputSchema: { type: 'object', properties: { messages: { type: 'array', items: { type: 'object' } }, max_tokens: { type: 'integer', minimum: 1, maximum: 1024 } }, required: ['messages'] },
-    exampleInput: { messages: [{ role: 'user', content: 'Reply with OK.' }], max_tokens: 16 },
-    exampleOutput: { id: 'chatcmpl-g402', object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'OK.' } }] }
+    inputSchema: { type: 'object', properties: { chain: { type: 'string' } } },
+    exampleInput: { chain: 'base' },
+    exampleOutput: { chain: 'base', base_fee_gwei: '0.01' }
+  },
+  {
+    id: 'hash-sha256',
+    method: 'POST',
+    path: '/hash-sha256',
+    title: 'Deterministic SHA-256 Hasher',
+    description: 'Computes canonical SHA-256 digest of input text with an Ed25519-signed deterministic proof receipt.',
+    tags: ['hash', 'sha256', 'crypto', 'utility', 'genesis402'],
+    serviceName: 'Genesis402',
+    inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+    exampleInput: { text: 'Genesis402 Incentiv Bazaar verification' },
+    exampleOutput: { algorithm: 'sha256', digest: '0x...' }
   },
   {
     id: 'check-address',
@@ -311,8 +327,20 @@ const TWIN_ROUTES = [
     tags: ['proof', 'attestation', 'ed25519', 'timestamp', 'audit'],
     serviceName: 'Genesis402',
     inputSchema: { type: 'object', properties: { text: { type: 'string' }, sha256: { type: 'string' } } },
-    exampleInput: { text: 'Genesis402 Incentiv Bazaar verification receipt' },
+    exampleInput: { text: 'Genesis402 Incentiv Bazaar existence proof' },
     exampleOutput: { receipt_id: 'g402-proof', signed: true }
+  },
+  {
+    id: 'llm',
+    method: 'POST',
+    path: '/v1/chat/completions',
+    title: 'Genesis402 LLM Chat Completions',
+    description: 'OpenAI-compatible chat completion powered by local GPU inference with signed Ed25519 receipt.',
+    tags: ['llm', 'inference', 'chat', 'ai', 'genesis402'],
+    serviceName: 'Genesis402',
+    inputSchema: { type: 'object', properties: { messages: { type: 'array', items: { type: 'object' } }, max_tokens: { type: 'integer', minimum: 1, maximum: 1024 } }, required: ['messages'] },
+    exampleInput: { messages: [{ role: 'user', content: 'Reply with OK.' }], max_tokens: 16 },
+    exampleOutput: { id: 'chatcmpl-g402', object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'OK.' } }] }
   }
 ];
 
@@ -458,8 +486,15 @@ async function sendUserOpProof(viem, buyerSigner, merchantSigner, origin, route)
 async function fetchAllBazaar(limit = 100) {
   const items = [];
   for (let offset = 0; offset < 500; offset += limit) {
-    const j = await (await fetch(`${FACILITATOR_URL}/discovery/resources?limit=${limit}&offset=${offset}`)).json();
-    if (!Array.isArray(j.items) || j.items.length === 0) break;
+    let j = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(`${FACILITATOR_URL}/discovery/resources?limit=${limit}&offset=${offset}`, { signal: AbortSignal.timeout(15000) });
+        if (res.ok) { j = await res.json(); break; }
+      } catch {}
+      await delay(1500);
+    }
+    if (!j || !Array.isArray(j.items) || j.items.length === 0) break;
     items.push(...j.items);
     if (j.items.length < limit) break;
   }
@@ -470,6 +505,7 @@ async function runCli() {
   const args = process.argv.slice(2);
   const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
   const smoke = args.includes('--smoke');
+  const force = args.includes('--force');
   const skipUserOp = args.includes('--no-userop');
   const maxTotalAtomic = parseDecimalAtomic(opt('max-total-usdc', smoke ? '0.02' : '0.55'));
   if (maxTotalAtomic > MAX_SWEEP_CEILING_ATOMIC) throw new Error(`max-total-usdc above 1.00 USDC ceiling`);
@@ -479,11 +515,21 @@ async function runCli() {
   const vault = await import(pathToFileURL(path.resolve(libPath)).href);
   const dir = process.env.INCENTIV_VAULT_DIR || vault.defaultDir();
 
-  // Fetch catalogs for the two 100-endpoint domains
-  const [cat1, cat2] = await Promise.all([
+  // Fetch catalogs for the two 100-endpoint domains + existing Bazaar listings
+  const [cat1, cat2, existingBazaar, centWeiHex] = await Promise.all([
     fetch('https://incentiv.genesis402.com/catalog').then((r) => r.json()),
-    fetch('https://incentiv.digitalgiant.xyz/catalog').then((r) => r.json())
+    fetch('https://incentiv.digitalgiant.xyz/catalog').then((r) => r.json()),
+    fetchAllBazaar(),
+    rpcPost(RPC_URL, 'eth_getBalance', [BUYER_EOA, 'latest'])
   ]);
+  const eoaListedUrls = new Set(
+    existingBazaar
+      .filter((it) => Array.isArray(it.accepts) && it.accepts.some((a) => a.scheme === 'incentiv-eoa-tx'))
+      .map((it) => it.resource)
+  );
+  const filterPending = (origin, list) =>
+    force ? list : list.filter((r) => !eoaListedUrls.has(`${origin}${r.path}`));
+
   const plan = smoke
     ? [
         { origin: 'https://twin.unykorn.org', merchant: MERCHANTS.twin, routes: [TWIN_ROUTES[0]] },
@@ -491,12 +537,20 @@ async function runCli() {
         { origin: 'https://incentiv.digitalgiant.xyz', merchant: MERCHANTS.digitalgiant, routes: [cat2.endpoints[50]] }
       ]
     : [
-        { origin: 'https://twin.unykorn.org', merchant: MERCHANTS.twin, routes: TWIN_ROUTES },
-        { origin: 'https://incentiv.genesis402.com', merchant: MERCHANTS.genesis402, routes: cat1.endpoints.slice(0, 50) },
-        { origin: 'https://incentiv.digitalgiant.xyz', merchant: MERCHANTS.digitalgiant, routes: cat2.endpoints.slice(50, 100) }
+        { origin: 'https://twin.unykorn.org', merchant: MERCHANTS.twin, routes: filterPending('https://twin.unykorn.org', TWIN_ROUTES) },
+        { origin: 'https://incentiv.genesis402.com', merchant: MERCHANTS.genesis402, routes: filterPending('https://incentiv.genesis402.com', cat1.endpoints.slice(0, 50)) },
+        { origin: 'https://incentiv.digitalgiant.xyz', merchant: MERCHANTS.digitalgiant, routes: filterPending('https://incentiv.digitalgiant.xyz', cat2.endpoints.slice(50, 100)) }
       ];
 
-  console.log(`Sweep plan (${smoke ? 'SMOKE' : 'FULL'}): ${plan.map((g) => `${g.origin} (${g.routes.length})`).join(', ')} | cap=${formatUsdc(maxTotalAtomic)} USDC`);
+  const totalPending = plan.reduce((n, g) => n + g.routes.length, 0);
+  const centBal = Number(BigInt(centWeiHex)) / 1e18;
+  const estCentNeeded = totalPending * 1.8 + 8;
+  console.log(`Sweep plan (${smoke ? 'SMOKE' : 'FULL'}${force ? ', --force' : ''}): ${plan.map((g) => `${g.origin} (${g.routes.length})`).join(', ')} | total=${totalPending} | cap=${formatUsdc(maxTotalAtomic)} USDC`);
+  console.log(`Buyer EOA CENT=${centBal.toFixed(2)} (est. needed ~${estCentNeeded.toFixed(0)} CENT for ${totalPending} EOA txs)`);
+  if (!smoke && centBal < estCentNeeded) {
+    console.log(`WARNING: ${centBal.toFixed(2)} CENT may run low before all ${totalPending} txs finish. Top up first via:`);
+    console.log(`  $env:INCENTIV_BUYER_ADDRESS = '${BUYER_EOA}'; node scripts/incentiv-smart-account.mjs swap --usdc 0.25`);
+  }
 
   // Verify all wallets exist in vault BEFORE prompting
   const allWallets = vault.list(dir).filter((w) => w.chain === 'evm' && w.status === 'active');
@@ -535,10 +589,20 @@ async function runCli() {
   const maxFeePerGas = BigInt(gasPriceHex) * 2n + tip;
   const transferAbi = viem.parseAbi(['function transfer(address,uint256) returns (bool)']);
   const results = [];
+  let stoppedLowCent = false;
 
   for (const group of plan) {
+    if (stoppedLowCent) break;
     const mSigner = merchantSigners[group.merchant.toLowerCase()];
     for (const route of group.routes) {
+      // Stop gracefully before signing if CENT drops below gasLimit * maxFeePerGas headroom (~8.5 CENT)
+      const curCentWei = BigInt(await rpcPost(RPC_URL, 'eth_getBalance', [BUYER_EOA, 'latest']));
+      if (curCentWei < 120_000n * maxFeePerGas) {
+        console.log(`STOPPED: EOA CENT balance (${(Number(curCentWei) / 1e18).toFixed(2)} CENT) below single-tx maxFee headroom (~${(Number(120_000n * maxFeePerGas) / 1e18).toFixed(2)} CENT).`);
+        stoppedLowCent = true;
+        break;
+      }
+
       const url = `${group.origin}${route.path}`;
       const cRes = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(route.exampleInput || {}), signal: AbortSignal.timeout(20000) });
       const cText = await cRes.text();
@@ -560,7 +624,7 @@ async function runCli() {
         chainId: CHAIN_ID,
         to: USDC,
         value: 0n,
-        nonce: nonce++,
+        nonce,
         gas: 120000n,
         maxFeePerGas,
         maxPriorityFeePerGas: tip,
@@ -597,18 +661,31 @@ async function runCli() {
         signal: AbortSignal.timeout(75000)
       });
       const paidBody = await paidRes.json().catch(() => null);
+      if (paidRes.status >= 200 && paidRes.status < 300) {
+        nonce += 1;
+      } else if (paidRes.status === 402 || paidBody?.charged === false) {
+        buyerSigner.revertUncharged(amt);
+      } else {
+        // Ambiguous server response: re-read authoritative pending nonce from RPC
+        nonce = Number(await rpcPost(RPC_URL, 'eth_getTransactionCount', [BUYER_EOA, 'pending']));
+      }
+
       let extResp = null;
       const extHdr = paidRes.headers.get('extension-responses');
       if (extHdr) { try { extResp = JSON.parse(Buffer.from(extHdr, 'base64').toString('utf8')); } catch {} }
+      const errDetail = paidRes.status >= 200 && paidRes.status < 300
+        ? null
+        : (paidBody?.detail?.invalidReason || paidBody?.error || paidBody?.reason || null);
       const item = {
         url,
         http_status: paidRes.status,
         amount_usdc: formatUsdc(amt),
         tx_hash: paidBody?.payment_receipt?.transaction || paidBody?.receipt?.tx_hash || null,
-        bazaar_status: paidRes.headers.get('x-incentiv-bazaar-status') || extResp?.bazaar?.status || paidBody?.bazaar_status?.status || null
+        bazaar_status: paidRes.headers.get('x-incentiv-bazaar-status') || extResp?.bazaar?.status || paidBody?.bazaar_status?.status || null,
+        ...(errDetail ? { error: errDetail } : {})
       };
       results.push(item);
-      console.log(`[${results.length}] ${paidRes.status} ${url} | usdc=${item.amount_usdc} | bazaar=${item.bazaar_status || 'n/a'} | tx=${item.tx_hash || 'none'}`);
+      console.log(`[${results.length}/${totalPending}] ${paidRes.status} ${url} | usdc=${item.amount_usdc} | bazaar=${item.bazaar_status || 'n/a'} | tx=${item.tx_hash || 'none'}${errDetail ? ' | err=' + errDetail : ''}`);
       await delay(200);
     }
   }

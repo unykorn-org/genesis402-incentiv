@@ -101,4 +101,10 @@ test('createCappedBuyerSigner enforces allowlisted payTos and cumulative USDC sw
   // Within remaining cap succeeds
   await buyer.signTransaction(baseTx(MERCHANTS.digitalgiant, 1000n, 1));
   assert.equal(buyer.getSpentAtomic(), 3000n);
+
+  // Refused / uncharged calls revert cap cleanly without dropping below 0
+  buyer.revertUncharged(1000n);
+  assert.equal(buyer.getSpentAtomic(), 2000n);
+  buyer.revertUncharged(5000n);
+  assert.equal(buyer.getSpentAtomic(), 0n);
 });
