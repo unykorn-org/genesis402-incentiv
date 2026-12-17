@@ -54,11 +54,11 @@ Every Incentiv fact on this page comes from [docs/GROUND-TRUTH.md](docs/GROUND-T
 
 | Colour | Meaning |
 |---|---|
-| 🟦 Blue | Buyer (an agent on Incentiv) |
-| 🟧 Orange | Genesis402 rail (UnyKorn) |
-| 🟪 Purple | Incentiv facilitator |
-| 🟩 Green | Incentiv chain (final, on-chain) |
-| 🟥 Red | Refused / not delivered |
+| Blue | Buyer (an agent on Incentiv) |
+| Orange | Genesis402 rail (UnyKorn) |
+| Purple | Incentiv facilitator |
+| Green | Incentiv chain (final, on-chain) |
+| Red | Refused / not delivered |
 
 ---
 
