@@ -6,3 +6,6 @@ node_modules/
 *.key
 .DS_Store
 pending*.json
+
+.skipper/
+bazaar-proof-report.json
