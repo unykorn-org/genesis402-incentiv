@@ -14,7 +14,7 @@
     "test:vault": "cd buyer && node --test test/vault-signer.test.mjs test/fees.test.mjs"
   },
   "dependencies": {
-    "viem": "2.57.1"
+    "viem": "2.58.10"
   },
   "overrides": {
     "ws": "8.23.2"
