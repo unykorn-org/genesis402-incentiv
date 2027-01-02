@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email **kevan@unykorn.org** with the subject `SECURITY genesis402-incentiv`. Please include the affected file, a description,
+Email **security@unykorn.org** with the subject `SECURITY genesis402-incentiv`. Please include the affected file, a description,
 and steps to reproduce. Do not open a public issue for a security problem.
 
 We acknowledge reports within 3 business days.
